@@ -24,22 +24,18 @@ A hands-on L1 SOC home lab built in Oracle VirtualBox to simulate a network-base
 ### 1. Active Wazuh Endpoint
 Verified that the Windows 11 host agent (`win11-host`, Agent ID 001) is connected and reporting as Active to the Wazuh Manager.
 
-![Active Wazuh Endpoint](screenshots/01-wazuh-agent-active.png)
+![Active Wazuh Endpoint](screenshots/01-wazuh-agent-active.png.png)
 
 ### 2. Sysmon Telemetry Ingestion
 Confirmed real-time telemetry flowing into Threat Hunting → Events filtered by `data.win.system.providerName: "Microsoft-Windows-Sysmon"`, capturing endpoint discovery and system activity.
 
-![Sysmon Telemetry Ingestion](screenshots/02-sysmon-events.png)
-
 ### 3. Reconnaissance & SMB Attack Simulation (Kali Linux)
 Performed network reachability checks and an Nmap scan from Kali Linux (`192.168.56.103`), identifying SMB ports (`135/tcp`, `139/tcp`, `445/tcp`) open on `192.168.56.1`, followed by repeated failed SMB authentication attempts returning `NT_STATUS_LOGON_FAILURE`.
-
-![Kali Linux Nmap Scan](screenshots/03-kali-nmap-scan.jpg)
 
 ### 4. Detection Overview (Event ID 4625)
 Filtered Wazuh events for `data.win.system.eventID: 4625`, revealing repeated individual logon failures (Rule `60122`, Level 5) correlated into a high-severity alert (Rule `60204`, Level 10 – *Multiple Windows Logon Failures*).
 
-![Event ID 4625 Overview](screenshots/04-event-4625-overview.png)
+![Event ID 4625 Overview](screenshots/04-event-4625-overview.png.png)
 
 ### 5. L1 SOC Alert Triage
 - **Target Host:** `win11-host` (`192.168.56.1`)
@@ -49,14 +45,16 @@ Filtered Wazuh events for `data.win.system.eventID: 4625`, revealing repeated in
 - **Status / SubStatus:** `0xc000006d` / `0xc0000064` (Unknown user / bad username)
 - **Correlated Alert:** Rule `60204` (Level 10) at `Dec 17, 2026 @ 11:06:27.131`
 
-![Event 4625 Details](screenshots/05-event-4625-kali-details.png)
+![Event 4625 Details](screenshots/05-event-4625-kali-details.png.png)
 
-![Rule 60204 MITRE](screenshots/06-rule-60204-mitre.png)
+![Event 4625 IP and NTLM Details](screenshots/05b-event-4625-ip-ntlm.png.png)
+
+![Rule 60204 MITRE](screenshots/06-rule-60204-mitre.jpg.png)
 
 ### 6. MITRE ATT&CK Mapping
 Verified that Rule `60204` automatically maps to the **Credential Access** tactic under **MITRE ATT&CK T1110 (Brute Force)**.
 
-![MITRE ATT&CK T1110](screenshots/07-mitre-t1110.png)
+![MITRE ATT&CK T1110](screenshots/07-mitre-t1110.png.png)
 
 ## KEY TAKEAWAYS & RECOMMENDED MITIGATIONS
 - **Account Lockout & Monitoring:** Enforce Windows account lockout thresholds and monitor for spikes in Event ID `4625` with Logon Type `3`.
